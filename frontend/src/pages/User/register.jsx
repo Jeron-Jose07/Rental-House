@@ -1,86 +1,138 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { registerschema } from "../../components/FormSchema/registerschema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import API from "../../components/api";
 
 function Register() {
+
     const navigate = useNavigate();
 
-    const [form, setForm] = useState({
-        name: '',
-        email: '',
-        password: '',
-        confirmPassword: ''
+    const {register,handleSubmit,formState: { errors }} = useForm({
+        resolver: zodResolver(registerschema)
     });
 
-    function handleChange(e) {
-        setForm({ ...form, [e.target.name]: e.target.value });
-    }
+    const onSubmit1 = async (data) => {
+        console.log(data);
 
-    function handleSubmit(e) {
-        e.preventDefault();
+        try {
+            const response = await API.post("/api/auth/register",data);
+            console.log("Backend response:", response.data);
 
-        if (form.password !== form.confirmPassword) {
-            alert('Passwords do not match!');
-            return;
+            if (response.data.success === true) {
+                alert("Register Success");
+                navigate("/");
+            } else {
+                console.log(response.data);
+            }
         }
-
-        const users = JSON.parse(localStorage.getItem('users') || '[]');
-
-        if (users.some(user => user.email === form.email)) {
-            alert('Email already registered!');
-            return;
+        catch (error) {
+            console.log(error);
+            alert(
+                error.response?.data?.message ||
+                "Registration Failed"
+            );
         }
-
-        users.push({
-            id: Date.now(),
-            name: form.name,
-            email: form.email,
-            password: form.password
-        });
-
-        localStorage.setItem('users', JSON.stringify(users));
-
-        alert('Registration Successful!');
-        navigate('/');
-    }
+    };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-8">
-            <form onSubmit={handleSubmit}
-                className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
+        <div className="min-h-screen bg-green-100 flex justify-center items-center">
 
-                <h1 className="text-3xl text-blue-600 font-bold text-center">RentEase</h1>
-                <h2 className="text-xl font-semibold text-center mt-3 mb-6">Create Account</h2>
+            <form
+                onSubmit={handleSubmit(onSubmit1)}
+                className="bg-white p-8 rounded-lg shadow-lg w-96"
+            >
 
-                <label className="block mb-2">Full Name</label>
-                <input name="name" value={form.name} onChange={handleChange}
-                    placeholder="Enter your name"
-                    className="w-full border p-3 rounded-lg mb-4" required />
+                <h1 className="text-2xl font-bold text-center mb-6">
+                    User Register
+                </h1>
 
-                <label className="block mb-2">Email</label>
-                <input type="email" name="email" value={form.email} onChange={handleChange}
-                    placeholder="Enter your email"
-                    className="w-full border p-3 rounded-lg mb-4" required />
+                <label className="block mb-2 font-medium">
+                    Name
+                </label>
 
-                <label className="block mb-2">Password</label>
-                <input type="password" name="password" value={form.password}
-                    onChange={handleChange} placeholder="Create password"
-                    className="w-full border p-3 rounded-lg mb-4" required />
+                <div className="mb-4">
+                    <input
+                        className="w-full border p-2 rounded outline-none focus:border-blue-500"
+                        placeholder="Enter your name"
+                        type="text"
+                        {...register("name")}
+                    />
 
-                <label className="block mb-2">Confirm Password</label>
-                <input type="password" name="confirmPassword"
-                    value={form.confirmPassword} onChange={handleChange}
-                    placeholder="Confirm password"
-                    className="w-full border p-3 rounded-lg mb-6" required />
+                    <p className="text-red-500 text-sm mt-1">
+                        {errors.name?.message}
+                    </p>
+                </div>
 
-                <button className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700">
+                <label className="block mb-2 font-medium">
+                    Email
+                </label>
+
+                <div className="mb-4">
+                    <input
+                        className="w-full border p-2 rounded outline-none focus:border-blue-500"
+                        placeholder="Enter your email"
+                        type="email"
+                        {...register("email")}
+                    />
+
+                    <p className="text-red-500 text-sm mt-1">
+                        {errors.email?.message}
+                    </p>
+                </div>
+
+                <label className="block mb-2 font-medium">
+                    Password
+                </label>
+
+                <div className="mb-4">
+                    <input
+                        className="w-full border p-2 rounded outline-none focus:border-blue-500"
+                        placeholder="Enter password"
+                        type="password"
+                        {...register("password")}
+                    />
+
+                    <p className="text-red-500 text-sm mt-1">
+                        {errors.password?.message}
+                    </p>
+                </div>
+
+                <label className="block mb-2 font-medium">
+                    Age
+                </label>
+
+                <div className="mb-5">
+                    <input
+                        className="w-full border p-2 rounded outline-none focus:border-blue-500"
+                        placeholder="Enter your age"
+                        type="number"
+                        {...register("age")}
+                    />
+
+                    <p className="text-red-500 text-sm mt-1">
+                        {errors.age?.message}
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+                >
                     Register
                 </button>
 
-                <p className="text-center mt-5 text-gray-600">
+                <p className="text-center mt-4">
                     Already have an account?
-                    <button type="button" onClick={() => navigate('/')}
-                        className="text-blue-600 ml-1">Login</button>
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        className="text-blue-600 font-semibold ml-1"
+                    >
+                        Login
+                    </button>
                 </p>
+
             </form>
         </div>
     );

@@ -1,13 +1,11 @@
-const User = require("../models/user");
+const User = require("../models/userModel");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 
-// User Register
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, age } = req.body;
 
-        if (!name || !email || !password) {
+        if (!name || !email || !password || !age) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required"
@@ -29,6 +27,7 @@ const registerUser = async (req, res) => {
             name,
             email,
             password: hashedPassword,
+            age,
             role: "user"
         });
 
@@ -39,6 +38,7 @@ const registerUser = async (req, res) => {
                 id: user._id,
                 name: user.name,
                 email: user.email,
+                age: user.age,
                 role: user.role
             }
         });
@@ -51,10 +51,17 @@ const registerUser = async (req, res) => {
     }
 };
 
-// User and Admin Login
-const loginUser = async (req, res) => {
+
+const loginuser = async (req, res) => {
     try {
         const { email, password, role } = req.body;
+
+        if (!email || !password || !role) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
 
         const user = await User.findOne({ email });
 
@@ -73,8 +80,7 @@ const loginUser = async (req, res) => {
         }
 
         const isMatch = await bcrypt.compare(
-            password,
-            user.password
+            password,user.password
         );
 
         if (!isMatch) {
@@ -101,6 +107,7 @@ const loginUser = async (req, res) => {
                 id: user._id,
                 name: user.name,
                 email: user.email,
+                age: user.age,
                 role: user.role
             }
         });
@@ -113,7 +120,23 @@ const loginUser = async (req, res) => {
     }
 };
 
-module.exports = {
-    registerUser,
-    loginUser
+
+const getusers = async (req, res) => {
+    try {
+        const users = await User.find().select("-password");
+
+        return res.status(200).json({
+            success: true,
+            users
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
 };
+
+
+module.exports = {registerUser,loginuser,getusers};

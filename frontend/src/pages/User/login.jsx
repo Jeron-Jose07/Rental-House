@@ -1,69 +1,66 @@
+import API from "../../components/api";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function Login() {
+
     const navigate = useNavigate();
 
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [logindata, setFormdata] = useState({
+        email: "",
+        password: ""
+    });
 
-    function handleSubmit(e) {
-        e.preventDefault();
+    function handleChange(e) {
+        setFormdata({
+            ...logindata,
+            [e.target.name]: e.target.value
+        });
+    }
 
-        const users = JSON.parse(
-            localStorage.getItem('users') || '[]'
-        );
+    const handlesubmit = async (event) => {
+        event.preventDefault();
 
-        const user = users.find(
-            item =>
-                item.email === email &&
-                item.password === password
-        );
+        try {
+            const response = await API.post("/api/users/login", logindata);
 
-        if (user) {
-            localStorage.setItem(
-                'loggedUser',
-                JSON.stringify(user)
-            );
+            if (response.data.success === true) {
+                alert("Login Success");
 
-            alert('User Login Successful!');
-
-            navigate('/dashboard');
-        } else {
-            alert('Invalid Email or Password!');
+                navigate("/dashboard", {
+                    state: response.data.user
+                });
+            }
+        }
+        catch (error) {
+            alert(error.response?.data?.message || "Login Failed");
+            console.log(error);
         }
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-indigo-200 p-4">
+        <div className="min-h-screen bg-green-100 flex justify-center items-center">
 
             <form
-                onSubmit={handleSubmit}
-                className="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl"
+                onSubmit={handlesubmit}
+                className="bg-white w-96 p-8 rounded-lg shadow-lg"
             >
 
-                <h1 className="text-3xl font-bold text-center text-blue-600">
-                    RentEase
-                </h1>
-
-                <p className="text-center text-gray-500 mt-2">
-                    Find Your Perfect Rental House
-                </p>
-
-                <h2 className="text-xl font-semibold mt-7 mb-6">
+                <h1 className="text-2xl font-bold text-center mb-6">
                     User Login
-                </h2>
+                </h1>
 
                 <label className="block font-medium mb-2">
                     Email
                 </label>
 
                 <input
+                    className="w-full border p-2 rounded mb-4 outline-none focus:border-blue-500"
                     type="email"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    className="w-full border p-3 rounded-lg mb-5"
+                    placeholder="Enter email"
+                    name="email"
+                    value={logindata.email}
+                    onChange={handleChange}
                     required
                 />
 
@@ -72,44 +69,44 @@ function Login() {
                 </label>
 
                 <input
+                    className="w-full border p-2 rounded mb-5 outline-none focus:border-blue-500"
                     type="password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full border p-3 rounded-lg mb-6"
+                    placeholder="Enter password"
+                    name="password"
+                    value={logindata.password}
+                    onChange={handleChange}
                     required
                 />
 
                 <button
                     type="submit"
-                    className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700"
+                    className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
                 >
                     Login
                 </button>
 
-                <p className="text-center mt-5 text-gray-600">
+                <p className="text-center mt-4">
                     Don't have an account?
                     <button
                         type="button"
-                        onClick={() => navigate('/register')}
-                        className="text-blue-600 font-semibold ml-1"
+                        onClick={() => navigate("/register")}
+                        className="text-blue-600 ml-1"
                     >
                         Register
                     </button>
                 </p>
 
-                <div className="border-t mt-6 pt-5 text-center">
-                    <button
-                        type="button"
-                        onClick={() => navigate('/admin-login')}
-                        className="text-gray-600 hover:text-blue-600 font-semibold"
-                    >
-                        Admin Login →
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    onClick={() => navigate("/admin-login")}
+                    className="w-full text-blue-600 mt-3"
+                >
+                    Admin Login
+                </button>
 
             </form>
         </div>
     );
 }
+
 export default Login;

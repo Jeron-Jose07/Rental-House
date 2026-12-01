@@ -1,63 +1,67 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import API from "./components/api";
 
-function AdminLogin() {
+function Adminlogin() {
+
     const navigate = useNavigate();
 
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
+    const [logindata, setFormdata] = useState({
+        email: "",
+        password: ""
+    });
 
-    function handleSubmit(e) {
-        e.preventDefault();
+    function handleChange(e) {
+        setFormdata({
+            ...logindata,
+            [e.target.name]: e.target.value
+        });
+    }
 
-        if (
-            username === 'admin' &&
-            password === 'admin123'
-        ) {
-            localStorage.setItem('adminLogin', 'true');
+    const handlesubmit = async (event) => {
+        event.preventDefault();
 
-            alert('Admin Login Successful!');
+        try {
+            const response = await API.post("/api/users/login", {
+                ...logindata,
+                role: "admin"
+            });
 
-            navigate('/admin');
-        } else {
-            alert('Invalid Admin Username or Password!');
+            if (response.data.success === true) {
+
+                alert("Admin Login Success!");
+
+                navigate("/admin/Admindashboard", {
+                    state: response.data.user
+                });
+            }
+
+        }
+        catch (error) {
+            alert(error.response?.data?.message || "Admin Login Failed");
+            console.log(error);
         }
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-800 to-blue-950 p-4">
+        <div className="min-h-screen bg-blue-100 flex justify-center items-center">
 
-            <form
-                onSubmit={handleSubmit}
-                className="bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl"
-            >
+            <form onSubmit={handlesubmit}
+                className="bg-white w-96 p-8 rounded-lg shadow-lg">
 
-                <div className="text-center mb-7">
-                    <div className="text-5xl mb-3">🔐</div>
-
-                    <h1 className="text-3xl font-bold text-blue-700">
-                        RentEase
-                    </h1>
-
-                    <h2 className="text-xl font-semibold mt-3">
-                        Admin Login
-                    </h2>
-
-                    <p className="text-gray-500 mt-2">
-                        Administrator Access
-                    </p>
-                </div>
+                <h1 className="text-2xl font-bold text-center mb-6">Admin Login </h1>
 
                 <label className="block font-medium mb-2">
-                    Admin Username
+                    Email
                 </label>
 
                 <input
-                    type="text"
-                    value={username}
-                    onChange={e => setUsername(e.target.value)}
-                    placeholder="Enter admin username"
-                    className="w-full border p-3 rounded-lg mb-5"
+                    type="email"
+                    name="email"
+                    placeholder="Enter admin email"
+                    value={logindata.email}
+                    onChange={handleChange}
+                    className="w-full border p-2 rounded mb-4"
                     required
                 />
 
@@ -67,31 +71,35 @@ function AdminLogin() {
 
                 <input
                     type="password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
+                    name="password"
                     placeholder="Enter admin password"
-                    className="w-full border p-3 rounded-lg mb-6"
+                    value={logindata.password}
+                    onChange={handleChange}
+                    className="w-full border p-2 rounded mb-5"
                     required
                 />
 
                 <button
                     type="submit"
-                    className="w-full bg-blue-700 text-white p-3 rounded-lg font-semibold hover:bg-blue-800"
+                    className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700"
                 >
                     Admin Login
                 </button>
 
-                <button
-                    type="button"
-                    onClick={() => navigate('/')}
-                    className="w-full text-blue-600 mt-5 font-semibold"
-                >
-                    ← Back to User Login
-                </button>
+                <p className="text-center mt-4">
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        className="text-blue-600"
+                    >
+                        Back to User Login
+                    </button>
+                </p>
 
             </form>
+
         </div>
     );
 }
 
-export default AdminLogin;
+export default Adminlogin;
