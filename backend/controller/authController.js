@@ -51,31 +51,14 @@ const registerUser = async (req, res) => {
     }
 };
 
-
 const loginuser = async (req, res) => {
     try {
-        const { email, password, role } = req.body;
-
-        if (!email || !password || !role) {
-            return res.status(400).json({
-                success: false,
-                message: "All fields are required"
-            });
-        }
-
+        const { email, password } = req.body;
         const user = await User.findOne({ email });
-
         if (!user) {
-            return res.status(401).json({
+            return res.status(404).json({
                 success: false,
-                message: "Invalid email or password"
-            });
-        }
-
-        if (user.role !== role) {
-            return res.status(403).json({
-                success: false,
-                message: "Incorrect login type"
+                message: "No user found"
             });
         }
 
@@ -90,14 +73,6 @@ const loginuser = async (req, res) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: "1d" }
-        );
 
         return res.status(200).json({
             success: true,
