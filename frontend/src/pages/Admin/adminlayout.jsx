@@ -16,5 +16,4 @@ function Adminlayout() {
         </div>
     );
 }
-
 export default Adminlayout;
