@@ -1,51 +1,43 @@
-const User = require("../models/userModel")
-const bcrypt = require("bcryptjs")
-const jwt = require("jsonwebtoken")
-const dotenv = require("dotenv")
-dotenv.config()
+const User = require("../models/user")
+const bcrypt = require("bcrypt")
+const JWT = require("jsonwebtoken")
 
-const registerUser = async(req, res) => {
+const registerUser = async (req, res, next) => {
 
     try {
 
         const { name, email, password, age } = req.body
 
-        // if(!name || !email || !password || !age){
+        // if (!name || !email || !password || !age) {
         //     return res.status(400).json({
         //         success: false,
-        //         message: "all fields are required"
+        //         message: "All fields are Required"
         //     })
         // }
 
-        const existinguser = await User.findOne({ email })
+        const existingUser = await User.findOne({ email })
 
-        console.log(existinguser)
-
-        if(existinguser){
+        if (existingUser) {
             return res.status(409).json({
                 success: false,
-                message: "user already exists",
+                exist: true,
+                message: "User already exists",
                 data: email
             })
         }
 
-        const hashedpassword = await bcrypt.hash(password, 10);
+        const hashedpassword = await bcrypt.hash(password, 14);
 
         const data = new User({
             name,
             email,
             password: hashedpassword,
-            age,
-            role: "user"
+            age
         })
-
-        console.log(data)
 
         await data.save()
 
-        console.log("after save")
-
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Data stored successfully",
             data: {
@@ -57,40 +49,41 @@ const registerUser = async(req, res) => {
             }
         })
 
-    } catch(error) {
+    } catch (error) {
 
-        if(error.name === "ValidationError"){
+        if (error.name === "ValidationError") {
             return res.status(400).json({
                 success: false,
-                message: error.message
-            })
+                message: "Validation error",
+                data: error.message
+            });
         }
 
-        if(error.code === 11000){
+        if (error.code === 11000) {
             return res.status(409).json({
                 success: false,
-                message: "Email already exists"
-            })
+                message: "Email already exists",
+                data: error.message
+            });
         }
 
-        res.status(500).json({
-            success: false,
-            message: "Registration failed",
-            data: error.message
-        })
+        next(error);
     }
 }
 
-const loginUser = async(req, res) => {
-    try {
-        const { email, password } = req.body;
-        const user = await User.findOne({ email })
+const loginuser = async (req, res, next) => {
 
-        if(!user){
-            return res.status(400).json({
+    try {
+
+        const { email, password } = req.body;
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({
                 success: false,
-                message: "No user ID found"
-            })
+                message: "No user found"
+            });
         }
 
         const validpassword = await bcrypt.compare(
@@ -98,63 +91,42 @@ const loginUser = async(req, res) => {
             user.password
         )
 
-        if(!validpassword){
+        if (!validpassword) {
             return res.status(400).json({
                 success: false,
                 message: "Password is wrong"
-            })
+            });
         }
 
-        const token = jwt.sign(
+        const token = JWT.sign({
+            id: user._id,
+            role: user.role
+        },
+            process.env.JWT_SECRET,
             {
-                id: user._id,
-                role: user.role
-            },
-            process.env.JWT_SECRET,{
-                expiresIn: "1d"
+                expiresIn: process.env.JWT_EXPIRES
             }
         )
+
         console.log(token)
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Login success",
             token: token,
-            user: {
+            data: {
                 id: user._id,
                 name: user.name,
                 email: user.email,
                 age: user.age,
                 role: user.role
             }
-        })
+        });
 
-    } catch(error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        })
+    } catch (error) {
+        next(error);
     }
 }
 
 
-const getUsers = async(req, res) => {
-    try {
-        const users = await User.find().select("-password")
-        res.status(200).json({
-            success: true,
-            message: "Data fetched",
-            data: users
-        })
-
-    } catch(error) {
-
-        res.status(500).json({
-            success: false,
-            message: error.message
-        })
-    }
-}
-
-
-module.exports = {registerUser,loginUser,getusers}
+module.exports = {registerUser, loginuser};

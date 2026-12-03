@@ -1,6 +1,7 @@
-import API from "../../components/api";
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import API from "../components/api";
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { jwtDecode } from "jwt-decode";
 
 function Login() {
 
@@ -9,45 +10,56 @@ function Login() {
     const [logindata, setFormdata] = useState({
         email: "",
         password: ""
-    });
+    })
 
     function handleChange(e) {
         setFormdata({
             ...logindata,
             [e.target.name]: e.target.value
-        });
+        })
     }
 
     const handlesubmit = async (event) => {
         event.preventDefault();
 
         try {
-            const response = await API.post("/api/users/login", logindata);
+            const response = await API.post("/api/auth/login", logindata);
 
             if (response.data.success === true) {
-                alert("Login Success");
 
-                navigate("/dashboard", {
-                    state: response.data.user
-                });
+                localStorage.setItem("token", response.data.token)
+
+                const decode = jwtDecode(response.data.token)
+                console.log(decode)
+
+                if (decode.role === "admin") {
+                    alert("Login Success");
+                    navigate("/adminlayout/admindashboard", {
+                        state: response.data.data
+                    })
+                } else {
+                    alert("Login Success")
+                    navigate("/dashboard", {
+                        state: response.data.data
+                    });
+                }
             }
         }
         catch (error) {
             alert(error.response?.data?.message || "Login Failed");
-            console.log(error);
+
+            console.log("Status Code:", error.response?.status);
+            console.log("Backend Response:", error.response?.data);
         }
     }
 
     return (
         <div className="min-h-screen bg-green-100 flex justify-center items-center">
 
-            <form
-                onSubmit={handlesubmit}
-                className="bg-white w-96 p-8 rounded-lg shadow-lg"
-            >
+            <form onSubmit={handlesubmit} className="bg-white w-96 p-8 rounded-lg shadow-lg">
 
                 <h1 className="text-2xl font-bold text-center mb-6">
-                    User Login
+                    Login Page
                 </h1>
 
                 <label className="block font-medium mb-2">
@@ -85,28 +97,9 @@ function Login() {
                     Login
                 </button>
 
-                <p className="text-center mt-4">
-                    Don't have an account?
-                    <button
-                        type="button"
-                        onClick={() => navigate("/register")}
-                        className="text-blue-600 ml-1"
-                    >
-                        Register
-                    </button>
-                </p>
-
-                <button
-                    type="button"
-                    onClick={() => navigate("/admin-login")}
-                    className="w-full text-blue-600 mt-3"
-                >
-                    Admin Login
-                </button>
-
             </form>
         </div>
-    );
+    )
 }
 
 export default Login;

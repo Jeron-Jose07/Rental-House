@@ -1,7 +1,8 @@
 const jwt = require("jsonwebtoken")
-const User = require("../models/userModel")
+const User = require("../models/user")
 
 const authmiddleware = async (req, res, next) => {
+
     try {
 
         //auth header
@@ -12,7 +13,7 @@ const authmiddleware = async (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Access denied, Token required"
-            })
+            });
         }
 
         const token = authheader.split(" ")[1]
@@ -54,4 +55,5 @@ const authmiddleware = async (req, res, next) => {
     }
 
 }
+
 module.exports = authmiddleware

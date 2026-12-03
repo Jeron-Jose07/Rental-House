@@ -1,7 +1,6 @@
 const authorizedrole = (...allowedRoles) => {
 
     return (req, res, next) => {
-
         if(!req.user){
             return res.status(401).json({
                 success: false,
@@ -15,9 +14,7 @@ const authorizedrole = (...allowedRoles) => {
                 message: "You don't have permission to access this resource"
             })
         }
-
         next();
-
     }
 }
 
