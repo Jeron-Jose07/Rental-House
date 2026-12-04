@@ -21,7 +21,6 @@ function Login() {
 
     const handlesubmit = async (event) => {
         event.preventDefault();
-
         try {
             const response = await API.post("/api/auth/login", logindata);
 
