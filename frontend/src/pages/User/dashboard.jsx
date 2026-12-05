@@ -31,21 +31,16 @@ function Dashboard() {
             <h1 className="text-3xl font-bold text-center mb-6">
                 User Dashboard
             </h1>
-
             <div className="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto">
-
                 <h2 className="text-xl font-bold mb-4">
                     Welcome!
                 </h2>
-
                 <p className="mb-3">
                     Username: {userdata?.name}
                 </p>
-
                 <p className="mb-3">
                     Email: {userdata?.email}
                 </p>
-
                 <button
                     onClick={checkendpoint}
                     className="bg-blue-500 text-white px-4 py-2 rounded mr-2"

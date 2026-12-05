@@ -5,7 +5,7 @@ const authmiddleware = async (req, res, next) => {
 
     try {
 
-        //auth header
+        //auth header.....
         const authheader = req.headers.authorization;
 
         //checking header
