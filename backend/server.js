@@ -1,54 +1,57 @@
-const express = require("express")
-const cors = require("cors")
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
 
-const connectDB = require("./config/db")
-const dotenv = require("dotenv")
-dotenv.config()
+dotenv.config();
 
-const userRoutes = require("./routes/userRoutes")
-const authRoutes = require("./routes/authRoutes")
-const errormiddleware = require("./middleware/errorhandlingmiddleware")
-const limiter = require("./middleware/ratelimitmiddleware")
+const connectDB = require("./config/db");
+connectDB();
 
-const app = express()
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 
-connectDB()
+const errormiddleware = require("./middleware/errorhandlingmiddleware");
+const limiter = require("./middleware/ratelimitmiddleware");
+
+const app = express();
 
 const allowedorigins = [
-    "http://localhost:5173",
-]
+    "http://localhost:5173"
+];
 
-const corsoption = {
+const corsOptions = {
     origin: function(origin, callback) {
-
         if (!origin) {
-            return callback(null, true)
+            return callback(null, true);
         }
 
         if (allowedorigins.includes(origin)) {
-            callback(null, true)
-        }
-        else {
-            callback(new Error("Not allowed by CORS"))
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
         }
     },
 
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+
     allowedHeaders: ["Content-Type", "Authorization"]
-}
+};
 
-app.use(cors(corsoption))
+app.use(cors(corsOptions));
 
-app.use(express.json())
+app.use(express.json());
 
-//app.use("/api/users/login", limiter)
-//app.use("/api/users/register", limiter)
+// Rate limiter
+app.use(limiter);
 
-app.use("/api/users", limiter, userRoutes)
-app.use("/api/users", limiter, authRoutes)
+// Routes
+app.use("/api/users", authRoutes);
+app.use("/api/users", userRoutes);
 
-app.use(errormiddleware)
+// Error handling middleware
+app.use(errormiddleware);
 
+// Server
 app.listen(5001, () => {
-    console.log("Server is running on port 5001")
-})
+    console.log("Server is running on port 5001");
+});
