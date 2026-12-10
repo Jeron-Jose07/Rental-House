@@ -25,9 +25,7 @@ function Login() {
             const response = await API.post("/api/auth/login", logindata);
 
             if (response.data.success === true) {
-
                 localStorage.setItem("token", response.data.token)
-
                 const decode = jwtDecode(response.data.token)
                 console.log(decode)
 
@@ -54,9 +52,7 @@ function Login() {
 
     return (
         <div className="min-h-screen bg-green-100 flex justify-center items-center">
-
             <form onSubmit={handlesubmit} className="bg-white w-96 p-8 rounded-lg shadow-lg">
-
                 <h1 className="text-2xl font-bold text-center mb-6">
                     Login Page
                 </h1>
