@@ -9,6 +9,7 @@ connectDB();
 
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 
 const errormiddleware = require("./middleware/errorhandlingmiddleware");
 const limiter = require("./middleware/ratelimitmiddleware");
@@ -38,20 +39,16 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-
 app.use(express.json());
 
-// Rate limiter
 app.use(limiter);
 
-// Routes
 app.use("/api/users", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/bookings", bookingRoutes);
 
-// Error handling middleware
 app.use(errormiddleware);
 
-// Server
 app.listen(5001, () => {
     console.log("Server is running on port 5001");
 });
