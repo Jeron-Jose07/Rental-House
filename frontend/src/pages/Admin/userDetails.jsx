@@ -8,7 +8,6 @@ function UserDetails() {
     useEffect(() => {
 
         const getdata = async () => {
-
             try {
                 const token = localStorage.getItem("token");
                 const response = await API.get("/api/users/getUsers", {

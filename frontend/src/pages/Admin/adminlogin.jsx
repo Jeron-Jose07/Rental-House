@@ -5,7 +5,6 @@ import API from "./components/api";
 function Adminlogin() {
 
     const navigate = useNavigate();
-
     const [logindata, setFormdata] = useState({
         email: "",
         password: ""

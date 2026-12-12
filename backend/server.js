@@ -15,7 +15,6 @@ const errormiddleware = require("./middleware/errorhandlingmiddleware");
 const limiter = require("./middleware/ratelimitmiddleware");
 
 const app = express();
-
 const allowedorigins = [
     "http://localhost:5173"
 ];
@@ -42,11 +41,9 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 app.use(limiter);
-
 app.use("/api/users", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/bookings", bookingRoutes);
-
 app.use(errormiddleware);
 
 app.listen(5001, () => {
